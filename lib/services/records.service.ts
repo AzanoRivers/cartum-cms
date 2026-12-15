@@ -1,6 +1,7 @@
 import { nodesRepository } from '@/db/repositories/nodes.repository'
 import { recordsRepository } from '@/db/repositories/records.repository'
 import { records } from '@/db/schema'
+import { hashPasswordFields } from '@/lib/services/password-field.service'
 import type { FieldNode, NumberFieldConfig } from '@/types/nodes'
 import type { ContentRecord, PaginatedRecords, RecordInput } from '@/types/records'
 
@@ -20,7 +21,7 @@ async function validateData(
   nodeId:    string,
   projectId: string,
   data:      Record<string, import('@/types/records').RecordValue>,
-): Promise<void> {
+): Promise<FieldNode[]> {
   const children = await nodesRepository.findChildren(nodeId, projectId)
   const fields   = children.filter((n): n is FieldNode => n.type === 'field')
 
@@ -55,6 +56,8 @@ async function validateData(
       }
     }
   }
+
+  return fields
 }
 
 async function getByNodeId(nodeId: string): Promise<ContentRecord[]> {
@@ -69,8 +72,9 @@ async function getById(nodeId: string, recordId: string): Promise<ContentRecord 
 }
 
 async function create(nodeId: string, input: RecordInput, projectId: string): Promise<ContentRecord> {
-  await validateData(nodeId, projectId, input.data)
-  const row = await recordsRepository.create({ nodeId, data: input.data })
+  const fields = await validateData(nodeId, projectId, input.data)
+  const data   = await hashPasswordFields(fields, input.data)
+  const row = await recordsRepository.create({ nodeId, data })
   return mapRow(row)
 }
 
@@ -82,8 +86,9 @@ async function update(
 ): Promise<ContentRecord> {
   const existing = await recordsRepository.findById(recordId)
   if (!existing || existing.nodeId !== nodeId) throw new Error('RECORD_NOT_FOUND')
-  await validateData(nodeId, projectId, input.data)
-  const row = await recordsRepository.update(recordId, { data: input.data })
+  const fields = await validateData(nodeId, projectId, input.data)
+  const data   = await hashPasswordFields(fields, input.data)
+  const row = await recordsRepository.update(recordId, { data })
   if (!row) throw new Error('RECORD_NOT_FOUND')
   return mapRow(row)
 }

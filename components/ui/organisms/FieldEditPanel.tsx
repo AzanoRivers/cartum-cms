@@ -106,6 +106,11 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
     if (f?.fieldType !== 'text') return false
     return ((f.config ?? {}) as TextFieldConfig).multiline ?? false
   })
+  const [password, setPassword] = useState(() => {
+    const f = _getOpenFieldNode()
+    if (f?.fieldType !== 'text') return false
+    return ((f.config ?? {}) as TextFieldConfig).password ?? false
+  })
   const [maxLength, setMaxLength] = useState(() => {
     const f = _getOpenFieldNode()
     if (f?.fieldType !== 'text') return ''
@@ -169,6 +174,7 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
     if (field.fieldType === 'text') {
       const c = cfg as TextFieldConfig
       setMultiline(c.multiline ?? false)
+      setPassword(c.password ?? false)
       setMaxLength(c.maxLength != null ? String(c.maxLength) : '')
       setTextDefaultValue(field.defaultValue ?? '')
     } else if (field.fieldType === 'number') {
@@ -251,8 +257,9 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
   function buildConfig() {
     if (fieldType === 'text') {
       return {
-        multiline,
+        multiline: password ? false : multiline,
         ...(maxLength !== '' ? { maxLength: Number(maxLength) } : {}),
+        ...(password ? { password: true } : {}),
       } satisfies TextFieldConfig
     }
     if (fieldType === 'number') {
@@ -369,7 +376,22 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
     if (fieldType === 'text') {
       return (
         <div className="flex flex-col gap-3">
-          <Toggle checked={multiline} onChange={setMultiline} label={d?.fieldEdit.text.multiline ?? 'Multiline (textarea)'} />
+          {!password && (
+            <Toggle checked={multiline} onChange={setMultiline} label={d?.fieldEdit.text.multiline ?? 'Multiline (textarea)'} />
+          )}
+          <Toggle
+            checked={password}
+            onChange={(next) => {
+              setPassword(next)
+              if (next) setMultiline(false)
+            }}
+            label={d?.fieldEdit.text.password ?? 'Password (stored encrypted)'}
+          />
+          {password && (
+            <p className="font-mono text-[11px] leading-relaxed text-muted">
+              {d?.fieldEdit.text.passwordHint ?? 'The value is saved as a bcrypt hash and the API always returns it encrypted.'}
+            </p>
+          )}
           <Input
             label={d?.fieldEdit.text.maxLength ?? 'Max length (optional)'}
             type="number"
@@ -536,7 +558,16 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
             <span className="font-mono text-xs text-muted">
               {d?.fieldEdit.text.defaultValueLabel ?? 'Default value (optional)'}
             </span>
-            {multiline ? (
+            {password ? (
+              <Input
+                type="password"
+                size="sm"
+                autoComplete="new-password"
+                placeholder={d?.fieldEdit.text.passwordPlaceholder ?? 'Enter the password…'}
+                value={textDefaultValue}
+                onChange={(e) => setTextDefaultValue(e.target.value)}
+              />
+            ) : multiline ? (
               <RichTextEditor
                 value={textDefaultValue}
                 onChange={setTextDefaultValue}

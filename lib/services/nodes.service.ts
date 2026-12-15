@@ -4,6 +4,7 @@ import { mediaRepository } from '@/db/repositories/media.repository'
 import { connectionsRepository } from '@/db/repositories/connections.repository'
 import { validateFieldMeta } from '@/nodes/validator'
 import { resolveNodeTree } from '@/nodes/resolver'
+import { hashPasswordValue, isPasswordField, isPasswordHash } from '@/lib/services/password-field.service'
 import type {
   AnyNode,
   BreadcrumbItem,
@@ -18,6 +19,27 @@ import type {
 export type DeleteResult = {
   mediaPurged: number
   mediaFailed: number
+}
+
+/** Cifra el valor por defecto de una carta contraseña; las demás pasan igual. */
+async function resolveDefaultValue(
+  fieldType: string,
+  config:    unknown,
+  value:     string | null | undefined,
+): Promise<string | null | undefined> {
+  if (typeof value !== 'string' || !isPasswordField(fieldType, config)) return value
+  return hashPasswordValue(value)
+}
+
+/** Al activar "contraseña" en una carta con records, cifra los valores ya guardados. */
+async function hashExistingRecords(nodeId: string, fieldName: string): Promise<void> {
+  const rows = await recordsRepository.findByNodeId(nodeId)
+  for (const row of rows) {
+    const data  = (row.data ?? {}) as Record<string, unknown>
+    const value = data[fieldName]
+    if (typeof value !== 'string' || value === '' || isPasswordHash(value)) continue
+    await recordsRepository.update(row.id, { data: { ...data, [fieldName]: await hashPasswordValue(value) } })
+  }
 }
 
 export const nodeService = {
@@ -94,7 +116,7 @@ export const nodeService = {
       positionY:        input.positionY ?? 0,
       fieldType:        input.fieldType,
       isRequired:       input.isRequired ?? false,
-      defaultValue:     input.defaultValue ?? null,
+      defaultValue:     (await resolveDefaultValue(input.fieldType, input.config, input.defaultValue)) ?? null,
       relationTargetId: input.relationTargetId ?? null,
       config:           input.config ?? null,
     })
@@ -140,7 +162,19 @@ export const nodeService = {
       if (target.type !== 'container') throw new Error('RELATION_TARGET_MUST_BE_CONTAINER')
     }
 
-    return nodesRepository.updateFieldMeta(nodeId, projectId, {
+    const nextType     = input.fieldType ?? current.fieldType
+    const nextConfig   = 'config' in input ? input.config : current.config
+    const wasPassword  = isPasswordField(current.fieldType, current.config)
+    const willPassword = isPasswordField(nextType, nextConfig)
+
+    let defaultPatch: { defaultValue?: string | null } = {}
+    if ('defaultValue' in input) {
+      defaultPatch = { defaultValue: (await resolveDefaultValue(nextType, nextConfig, input.defaultValue)) ?? null }
+    } else if (willPassword && !wasPassword && typeof current.defaultValue === 'string') {
+      defaultPatch = { defaultValue: await hashPasswordValue(current.defaultValue) }
+    }
+
+    const updated = await nodesRepository.updateFieldMeta(nodeId, projectId, {
       name:       input.name,
       fieldType:  input.fieldType,
       isRequired: input.isRequired,
@@ -149,10 +183,16 @@ export const nodeService = {
       // key (even as undefined), which nodesRepository.updateFieldMeta reads
       // via `'defaultValue' in patch` and would silently null out a value
       // the caller never meant to change on a partial update.
-      ...('defaultValue' in input ? { defaultValue: input.defaultValue } : {}),
+      ...defaultPatch,
       ...('config' in input ? { config: input.config } : {}),
       ...('relationTargetId' in input ? { relationTargetId: input.relationTargetId } : {}),
     })
+
+    if (willPassword && !wasPassword && current.parentId) {
+      await hashExistingRecords(current.parentId, current.name)
+    }
+
+    return updated
   },
 
   async forceChangeFieldType(nodeId: string, input: UpdateFieldMetaInput, projectId: string): Promise<FieldNode> {
@@ -172,7 +212,7 @@ export const nodeService = {
       name:             input.name,
       fieldType:        input.fieldType,
       isRequired:       input.isRequired,
-      defaultValue:     input.defaultValue ?? null,
+      defaultValue:     (await resolveDefaultValue(input.fieldType ?? current.fieldType, input.config, input.defaultValue)) ?? null,
       config:           input.config ?? null,
       relationTargetId: input.relationTargetId,
     })

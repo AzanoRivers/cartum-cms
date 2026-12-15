@@ -372,7 +372,7 @@
         fieldNamingDesc:  'Use camelCase (e.g. blogPost, maxWidth). Spaces are auto-converted. Avoid reserved names: id, createdAt, updatedAt.',
         fieldTypesTitle:  'Field types',
         fieldTypes: {
-          text:     'text - string. Options: multiline (textarea), maxLength (integer).',
+          text:     'text - string. Options: multiline (textarea), maxLength (integer), password (stored as a bcrypt hash).',
           number:   'number - float. Options: integer-only flag, min / max range.',
           boolean:  'boolean - Options: custom true/false labels, default value.',
           image:    'image - { key, url }. Uploaded to R2, compressed to WebP via Optimus VPS.',
@@ -720,7 +720,7 @@
         cardConfigTitle: 'Card field config (per type)',
         cardConfigIntro: 'POST /api/v1/card and PUT /api/v1/card/{cardId} accept a config object shaped by fieldType. text, number, boolean, and relation only validate and normalize what you send. image, video, and gallery additionally accept real file uploads, see Media references below.',
         cardConfigTable: {
-          text:     { type: 'text',     keys: 'multiline, maxLength',                    desc: 'multiline (boolean, default false) renders a textarea instead of a single-line input. maxLength (number) caps the stored value length.' },
+          text:     { type: 'text',     keys: 'multiline, maxLength, password',          desc: 'multiline (boolean, default false) renders a textarea instead of a single-line input. maxLength (number) caps the stored value length. password (boolean, default false) stores the value as a bcrypt hash and always returns it hashed (cannot be combined with multiline). Validate with bcrypt.compare(plain, hash).' },
           number:   { type: 'number',   keys: 'subtype, valueMode, fixedValue, min, max', desc: 'subtype is integer or float (default integer). valueMode is fixed (uses fixedValue) or range (uses min/max, must satisfy min <= max).' },
           boolean:  { type: 'boolean',  keys: 'defaultValue, trueLabel, falseLabel',      desc: 'defaultValue (boolean, default false). trueLabel/falseLabel are optional display labels.' },
           relation: { type: 'relation', keys: 'relationType',                            desc: 'relationTargetId is a top-level field (not inside config), required and validated separately. relationType is 1:1, 1:n (default), or n:m, stored inside config.' },
@@ -1108,6 +1108,9 @@
       typeChangeConfirm:        'Change type',
       text: {
         multiline:               'Multiline (Text/Headings/Bold)',
+        password:                'Password (stored encrypted)',
+        passwordHint:            'The value is saved as a bcrypt hash and the API always returns it encrypted. Validate it with bcrypt.compare(plain, hash).',
+        passwordPlaceholder:     'Enter the password…',
         maxLength:               'Max length (optional)',
         maxLengthPlaceholder:    'e.g. 255',
         defaultValueLabel:       'Default value (optional)',
@@ -2799,7 +2802,7 @@ export type Dictionary = {
       ariaLabel: string; title: string; name: string; requiredToggle: string
       fieldType: string; cancel: string; save: string; saving: string; saved: string; typeChangeBlocked: string
       typeChangeConfirmTitle: string; typeChangeConfirmBody: string; typeChangeConfirmSubtext: string; typeChangeConfirm: string
-      text:    { multiline: string; maxLength: string; maxLengthPlaceholder: string; defaultValueLabel: string; defaultValuePlaceholder: string; richTextBold: string; richTextBoldTip: string; richTextItalic: string; richTextItalicTip: string; richTextTitle: string; richTextTitleTip: string; richTextAlignLeft: string; richTextAlignCenter: string; richTextAlignRight: string; richTextColor: string; richTextColorTip: string; richTextLink: string; richTextLinkTip: string; richTextLinkTextLabel: string; richTextLinkUrlLabel: string; richTextLinkInsert: string; richTextLinkCancel: string; richTextHtml: string; richTextHtmlTip: string; richTextHtmlCodeLabel: string; richTextHtmlInsert: string; richTextHtmlCancel: string; richTextClear: string; richTextClearTip: string }
+      text:    { multiline: string; password: string; passwordHint: string; passwordPlaceholder: string; maxLength: string; maxLengthPlaceholder: string; defaultValueLabel: string; defaultValuePlaceholder: string; richTextBold: string; richTextBoldTip: string; richTextItalic: string; richTextItalicTip: string; richTextTitle: string; richTextTitleTip: string; richTextAlignLeft: string; richTextAlignCenter: string; richTextAlignRight: string; richTextColor: string; richTextColorTip: string; richTextLink: string; richTextLinkTip: string; richTextLinkTextLabel: string; richTextLinkUrlLabel: string; richTextLinkInsert: string; richTextLinkCancel: string; richTextHtml: string; richTextHtmlTip: string; richTextHtmlCodeLabel: string; richTextHtmlInsert: string; richTextHtmlCancel: string; richTextClear: string; richTextClearTip: string }
       number:  { subtype: string; subtypeInt: string; subtypeFloat: string; valueModeLabel: string; valueModeFixed: string; valueModeRange: string; fixedValue: string; fixedValuePlaceholder: string; min: string; max: string; minPlaceholder: string; maxPlaceholder: string; rangeError: string }
       boolean: { defaultValue: string; trueLabel: string; falseLabel: string; truePlaceholder: string; falsePlaceholder: string }
       storage: { notConfiguredImages: string; notConfiguredVideos: string; configuredImages: string; configuredVideos: string; imageFormats: string; videoFormats: string; goToContent: string }

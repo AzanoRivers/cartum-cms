@@ -374,7 +374,7 @@ export const es: Dictionary = {
         fieldNamingDesc:  'Usar camelCase (ej. blogPost, maxWidth). Los espacios se convierten automáticamente. Evitar nombres reservados: id, createdAt, updatedAt.',
         fieldTypesTitle:  'Tipos de campo',
         fieldTypes: {
-          text:     'text - string. Opciones: multiline (textarea), maxLength (entero).',
+          text:     'text - string. Opciones: multiline (textarea), maxLength (entero), password (se guarda como hash bcrypt).',
           number:   'number - float. Opciones: flag entero-only, rango min / max.',
           boolean:  'boolean - Opciones: labels custom para true/false, valor por defecto.',
           image:    'image - { key, url }. Subida a R2, compresión a WebP via Optimus VPS.',
@@ -722,7 +722,7 @@ export const es: Dictionary = {
         cardConfigTitle: 'Config de cartas (por tipo)',
         cardConfigIntro: 'POST /api/v1/card y PUT /api/v1/card/{cardId} aceptan un objeto config cuya forma depende de fieldType. text, number, boolean y relation solo validan y normalizan lo que enviás. image, video y gallery además aceptan subida real de archivos, ver Referencias de media más abajo.',
         cardConfigTable: {
-          text:     { type: 'text',     keys: 'multiline, maxLength',                    desc: 'multiline (boolean, default false) renderiza un textarea en vez de un input de una línea. maxLength (number) limita el largo del valor almacenado.' },
+          text:     { type: 'text',     keys: 'multiline, maxLength, password',          desc: 'multiline (boolean, default false) renderiza un textarea en vez de un input de una línea. maxLength (number) limita el largo del valor almacenado. password (boolean, default false) guarda el valor como hash bcrypt y siempre lo devuelve cifrado (no se combina con multiline). Valida con bcrypt.compare(plano, hash).' },
           number:   { type: 'number',   keys: 'subtype, valueMode, fixedValue, min, max', desc: 'subtype es integer o float (default integer). valueMode es fixed (usa fixedValue) o range (usa min/max, debe cumplir min <= max).' },
           boolean:  { type: 'boolean',  keys: 'defaultValue, trueLabel, falseLabel',      desc: 'defaultValue (boolean, default false). trueLabel/falseLabel son etiquetas de display opcionales.' },
           relation: { type: 'relation', keys: 'relationType',                            desc: 'relationTargetId es un campo de nivel superior (no dentro de config), obligatorio y validado por separado. relationType es 1:1, 1:n (default), o n:m, almacenado dentro de config.' },
@@ -1110,6 +1110,9 @@ export const es: Dictionary = {
       typeChangeConfirm:        'Cambiar tipo',
       text: {
         multiline:               'Multilínea (Texto/Títulos/Negrita)',
+        password:                'Contraseña (se guarda cifrada)',
+        passwordHint:            'El valor se guarda como hash bcrypt y la API siempre lo devuelve cifrado. Valídalo con bcrypt.compare(plano, hash).',
+        passwordPlaceholder:     'Ingresa la contraseña…',
         maxLength:               'Longitud máxima (opcional)',
         maxLengthPlaceholder:    'ej. 255',
         defaultValueLabel:       'Valor por defecto (opcional)',

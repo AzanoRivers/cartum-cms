@@ -169,9 +169,17 @@ function resolveTextConfig(raw: Record<string, unknown>): ConfigResult {
   if (maxLength !== undefined && (typeof maxLength !== 'number' || maxLength <= 0)) {
     return fail('VALIDATION_ERROR', 'config.maxLength must be a positive number.', 422)
   }
+  const password = raw.password === true
+  if (raw.password !== undefined && typeof raw.password !== 'boolean') {
+    return fail('VALIDATION_ERROR', 'config.password must be a boolean.', 422)
+  }
+  if (password && raw.multiline === true) {
+    return fail('VALIDATION_ERROR', 'config.password cannot be combined with config.multiline.', 422)
+  }
   const config: TextFieldConfig = {
     multiline: typeof raw.multiline === 'boolean' ? raw.multiline : false,
     ...(maxLength !== undefined ? { maxLength } : {}),
+    ...(password ? { password: true } : {}),
   }
   return { ok: true, config }
 }

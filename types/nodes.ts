@@ -9,6 +9,8 @@ export type Position = { x: number; y: number }
 export interface TextFieldConfig {
   multiline?: boolean
   maxLength?: number
+  /** Guarda el valor como hash bcrypt y lo devuelve siempre cifrado. Excluye multiline. */
+  password?: boolean
 }
 
 export interface NumberFieldConfig {
