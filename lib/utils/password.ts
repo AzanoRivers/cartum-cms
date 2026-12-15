@@ -1,3 +1,10 @@
+const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/
+
+/** Si el valor ya es un hash bcrypt (seguro para cliente y servidor). */
+export function isPasswordHash(value: unknown): value is string {
+  return typeof value === 'string' && BCRYPT_HASH.test(value)
+}
+
 export function generateSecurePassword(): string {
   const upper   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
   const lower   = 'abcdefghijklmnopqrstuvwxyz'

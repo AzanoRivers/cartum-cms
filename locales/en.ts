@@ -1111,6 +1111,9 @@
         password:                'Password (stored encrypted)',
         passwordHint:            'The value is saved as a bcrypt hash and the API always returns it encrypted. Validate it with bcrypt.compare(plain, hash).',
         passwordPlaceholder:     'Enter the password…',
+        passwordStored:          'Saved and encrypted. Type to change it.',
+        passwordShow:            'Show password',
+        passwordHide:            'Hide password',
         maxLength:               'Max length (optional)',
         maxLengthPlaceholder:    'e.g. 255',
         defaultValueLabel:       'Default value (optional)',
@@ -2802,7 +2805,7 @@ export type Dictionary = {
       ariaLabel: string; title: string; name: string; requiredToggle: string
       fieldType: string; cancel: string; save: string; saving: string; saved: string; typeChangeBlocked: string
       typeChangeConfirmTitle: string; typeChangeConfirmBody: string; typeChangeConfirmSubtext: string; typeChangeConfirm: string
-      text:    { multiline: string; password: string; passwordHint: string; passwordPlaceholder: string; maxLength: string; maxLengthPlaceholder: string; defaultValueLabel: string; defaultValuePlaceholder: string; richTextBold: string; richTextBoldTip: string; richTextItalic: string; richTextItalicTip: string; richTextTitle: string; richTextTitleTip: string; richTextAlignLeft: string; richTextAlignCenter: string; richTextAlignRight: string; richTextColor: string; richTextColorTip: string; richTextLink: string; richTextLinkTip: string; richTextLinkTextLabel: string; richTextLinkUrlLabel: string; richTextLinkInsert: string; richTextLinkCancel: string; richTextHtml: string; richTextHtmlTip: string; richTextHtmlCodeLabel: string; richTextHtmlInsert: string; richTextHtmlCancel: string; richTextClear: string; richTextClearTip: string }
+      text:    { multiline: string; password: string; passwordHint: string; passwordPlaceholder: string; passwordStored: string; passwordShow: string; passwordHide: string; maxLength: string; maxLengthPlaceholder: string; defaultValueLabel: string; defaultValuePlaceholder: string; richTextBold: string; richTextBoldTip: string; richTextItalic: string; richTextItalicTip: string; richTextTitle: string; richTextTitleTip: string; richTextAlignLeft: string; richTextAlignCenter: string; richTextAlignRight: string; richTextColor: string; richTextColorTip: string; richTextLink: string; richTextLinkTip: string; richTextLinkTextLabel: string; richTextLinkUrlLabel: string; richTextLinkInsert: string; richTextLinkCancel: string; richTextHtml: string; richTextHtmlTip: string; richTextHtmlCodeLabel: string; richTextHtmlInsert: string; richTextHtmlCancel: string; richTextClear: string; richTextClearTip: string }
       number:  { subtype: string; subtypeInt: string; subtypeFloat: string; valueModeLabel: string; valueModeFixed: string; valueModeRange: string; fixedValue: string; fixedValuePlaceholder: string; min: string; max: string; minPlaceholder: string; maxPlaceholder: string; rangeError: string }
       boolean: { defaultValue: string; trueLabel: string; falseLabel: string; truePlaceholder: string; falsePlaceholder: string }
       storage: { notConfiguredImages: string; notConfiguredVideos: string; configuredImages: string; configuredVideos: string; imageFormats: string; videoFormats: string; goToContent: string }

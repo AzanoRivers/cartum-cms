@@ -1,4 +1,5 @@
 import { hashPassword } from '@/lib/services/auth.service'
+import { isPasswordHash } from '@/lib/utils/password'
 import type { FieldNode } from '@/types/nodes'
 import type { RecordValue } from '@/types/records'
 
@@ -9,11 +10,7 @@ import type { RecordValue } from '@/types/records'
  * CMS) y la API lo devuelve tal cual: nunca existe en claro después de guardar.
  * Un consumidor valida con `bcrypt.compare(plano, hashGuardado)`.
  */
-const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/
-
-export function isPasswordHash(value: unknown): value is string {
-  return typeof value === 'string' && BCRYPT_HASH.test(value)
-}
+export { isPasswordHash }
 
 export function isPasswordField(fieldType: string, config: unknown): boolean {
   return (

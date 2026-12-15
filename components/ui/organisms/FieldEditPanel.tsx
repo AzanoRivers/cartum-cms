@@ -2,10 +2,11 @@
 
 import { useState, useTransition, useEffect, useRef } from 'react'
 import { toast } from '@/lib/toast'
-import { CheckCircle2, AlertTriangle } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Eye, EyeOff } from 'lucide-react'
 import { VHSTransition } from '@/components/ui/transitions/VHSTransition'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input, charCounterClass } from '@/components/ui/atoms/Input'
+import { isPasswordHash } from '@/lib/utils/password'
 import { Icon } from '@/components/ui/atoms/Icon'
 import { FieldTypePicker } from '@/components/ui/molecules/FieldTypePicker'
 import { FieldAccordionSection } from '@/components/ui/molecules/FieldAccordionSection'
@@ -106,6 +107,9 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
     if (f?.fieldType !== 'text') return false
     return ((f.config ?? {}) as TextFieldConfig).multiline ?? false
   })
+  // Contraseña: el hash guardado nunca se muestra. Se edita escribiendo una nueva.
+  const [passwordDirty, setPasswordDirty] = useState(false)
+  const [showPassword, setShowPassword]   = useState(false)
   const [password, setPassword] = useState(() => {
     const f = _getOpenFieldNode()
     if (f?.fieldType !== 'text') return false
@@ -175,6 +179,8 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
       const c = cfg as TextFieldConfig
       setMultiline(c.multiline ?? false)
       setPassword(c.password ?? false)
+      setPasswordDirty(false)
+      setShowPassword(false)
       setMaxLength(c.maxLength != null ? String(c.maxLength) : '')
       setTextDefaultValue(field.defaultValue ?? '')
     } else if (field.fieldType === 'number') {
@@ -372,6 +378,8 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
   }
 
   // ── Type-specific config section ──────────────────────────────────────────────
+  const hasStoredHash = !passwordDirty && isPasswordHash(textDefaultValue)
+
   function renderTypeConfig() {
     if (fieldType === 'text') {
       return (
@@ -384,6 +392,8 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
             onChange={(next) => {
               setPassword(next)
               if (next) setMultiline(false)
+              // Un hash no sirve como texto normal: al desactivar se descarta.
+              if (!next && !passwordDirty && isPasswordHash(textDefaultValue)) setTextDefaultValue('')
             }}
             label={d?.fieldEdit.text.password ?? 'Password (stored encrypted)'}
           />
@@ -560,12 +570,32 @@ export function FieldEditPanel({ isStorageConfigured, asSheet = false }: FieldEd
             </span>
             {password ? (
               <Input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 size="sm"
                 autoComplete="new-password"
-                placeholder={d?.fieldEdit.text.passwordPlaceholder ?? 'Enter the password…'}
-                value={textDefaultValue}
-                onChange={(e) => setTextDefaultValue(e.target.value)}
+                placeholder={
+                  hasStoredHash
+                    ? (d?.fieldEdit.text.passwordStored ?? 'Saved and encrypted. Type to change it.')
+                    : (d?.fieldEdit.text.passwordPlaceholder ?? 'Enter the password…')
+                }
+                value={hasStoredHash ? '' : textDefaultValue}
+                onChange={(e) => {
+                  setPasswordDirty(true)
+                  setTextDefaultValue(e.target.value)
+                }}
+                suffix={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="flex cursor-pointer items-center text-muted transition-colors hover:text-text"
+                    aria-label={showPassword
+                      ? (d?.fieldEdit.text.passwordHide ?? 'Hide password')
+                      : (d?.fieldEdit.text.passwordShow ?? 'Show password')}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                }
               />
             ) : multiline ? (
               <RichTextEditor
